@@ -1,5 +1,6 @@
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -26,7 +27,7 @@ export function TaskDetailsScreen({ navigation, route }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const loadTask = async () => {
+  const loadTask = useCallback(async () => {
     if (!token) {
       return;
     }
@@ -39,12 +40,14 @@ export function TaskDetailsScreen({ navigation, route }: Props) {
     } catch (err) {
       setError(getErrorMessage(err));
     }
-  };
-
-  useEffect(() => {
-    setIsLoading(true);
-    loadTask().finally(() => setIsLoading(false));
   }, [token, taskId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setIsLoading(true);
+      loadTask().finally(() => setIsLoading(false));
+    }, [loadTask]),
+  );
 
   const handleDelete = async () => {
     const confirmed = await confirmAction(
