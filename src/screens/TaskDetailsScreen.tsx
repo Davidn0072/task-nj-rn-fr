@@ -2,7 +2,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import * as tasksApi from '../api/tasks';
 import { getErrorMessage, useAuth } from '../context/AuthContext';
 import { MainStackParamList } from '../navigation/types';
 import { Task } from '../types/task';
+import { confirmAction } from '../utils/confirm';
 import { formatDate } from '../utils/formatDate';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'TaskDetails'>;
@@ -24,6 +24,7 @@ export function TaskDetailsScreen({ navigation, route }: Props) {
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const loadTask = async () => {
     if (!token) {
@@ -45,30 +46,27 @@ export function TaskDetailsScreen({ navigation, route }: Props) {
     loadTask().finally(() => setIsLoading(false));
   }, [token, taskId]);
 
-  const handleDelete = () => {
-    Alert.alert('Delete task', 'Are you sure you want to delete this task?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          if (!token) {
-            return;
-          }
+  const handleDelete = async () => {
+    const confirmed = await confirmAction(
+      'Delete task',
+      'Are you sure you want to delete this task?',
+    );
 
-          setIsDeleting(true);
+    if (!confirmed || !token) {
+      return;
+    }
 
-          try {
-            await tasksApi.deleteTask(token, taskId);
-            navigation.popToTop();
-          } catch (err) {
-            setError(getErrorMessage(err));
-          } finally {
-            setIsDeleting(false);
-          }
-        },
-      },
-    ]);
+    setDeleteError(null);
+    setIsDeleting(true);
+
+    try {
+      await tasksApi.deleteTask(token, taskId);
+      navigation.popToTop();
+    } catch (err) {
+      setDeleteError(getErrorMessage(err));
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   if (isLoading) {
@@ -112,6 +110,10 @@ export function TaskDetailsScreen({ navigation, route }: Props) {
       >
         <Text style={styles.editButtonText}>Edit</Text>
       </TouchableOpacity>
+
+      {deleteError ? (
+        <Text style={styles.deleteError}>{deleteError}</Text>
+      ) : null}
 
       <TouchableOpacity
         style={[styles.deleteButton, isDeleting && styles.buttonDisabled]}
@@ -194,6 +196,11 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  deleteError: {
+    color: '#c00',
+    textAlign: 'center',
+    marginTop: 12,
   },
   buttonDisabled: {
     opacity: 0.7,
