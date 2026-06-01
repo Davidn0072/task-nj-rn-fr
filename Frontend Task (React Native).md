@@ -17,18 +17,18 @@ Implement the following screens:
 
 * [x] Login
 * [x] Register
-* [ ] Task List
-* [ ] Create Task
-* [ ] Edit Task
-* [ ] Task Details
+* [x] Task List
+* [x] Create Task
+* [x] Edit Task
+* [x] Task Details
 
 ### Task Features
 
-* [ ] Create a task
-* [ ] Edit a task
-* [ ] Delete a task
-* [ ] View task details
-* [ ] Filter tasks by status (`Todo`, `In Progress`, `Done`)
+* [x] Create a task
+* [x] Edit a task
+* [x] Delete a task
+* [x] View task details
+* [x] Filter tasks by status (`Todo`, `In Progress`, `Done`)
 
 ### Authentication Features
 
@@ -63,7 +63,7 @@ Implement the following screens:
 ### Suggested Deliverables
 
 * [x] Authentication flow
-* [ ] Task management flow
+* [x] Task management flow
 * [x] Navigation setup
 * [x] API service layer
 * [x] State management solution

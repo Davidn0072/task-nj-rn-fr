@@ -12,6 +12,13 @@ Mobile app for task management, built with **Expo SDK 54**, **React Native**, an
 - Auto-restore session on app launch
 - Logout
 
+## Phase 2 — Task Management
+
+- Task list with pull-to-refresh
+- Filter by status: All, Todo, In Progress, Done
+- Create, view, edit, and delete tasks
+- Connected to backend `/tasks` API
+
 ## Prerequisites
 
 - Node.js 18+
@@ -78,13 +85,19 @@ src/
 ├── config/        # API base URL
 ├── context/       # AuthContext (session state)
 ├── navigation/    # React Navigation
-├── screens/       # Login, Register, Home (placeholder)
+├── screens/       # Login, Register, TaskList, Create, Edit, Details
 ├── storage/       # AsyncStorage helpers
 └── types/         # TypeScript types
 ```
 
-## Backend endpoints used (Phase 1)
+## Backend endpoints used
 
-- `POST /auth/register`
-- `POST /auth/login`
-- `GET /auth/me`
+**Auth:** `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
+
+**Tasks:** `GET /tasks`, `GET /tasks/:id`, `POST /tasks`, `PATCH /tasks/:id`, `DELETE /tasks/:id`
+
+## App flow (after login)
+
+1. **Task list** — tap filter chips, pull to refresh, **+** to create
+2. **Task details** — tap a task
+3. **Edit / Delete** — from details screen
